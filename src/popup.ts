@@ -125,7 +125,7 @@ const refreshDualOnlyControls = (): void => {
 chrome.storage.local.get(['wordClickEnabled', 'autoPauseEnabled', 'replaceSubtitlesEnabled'], (data) => {
   wordClickToggle.checked = data.wordClickEnabled !== false;
   autoPauseToggle.checked = data.autoPauseEnabled !== false;
-  replaceSubtitlesToggle.checked = data.replaceSubtitlesEnabled !== false;
+  replaceSubtitlesToggle.checked = data.replaceSubtitlesEnabled === true;
   refreshDualOnlyControls();
 });
 

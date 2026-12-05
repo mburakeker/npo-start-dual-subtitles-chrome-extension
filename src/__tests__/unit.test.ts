@@ -340,8 +340,8 @@ describe("whats-new helpers", () => {
 
 
 describe("replace subtitles setting", () => {
-  it("defaults to on unless explicitly turned off", () => {
-    expect(resolveReplaceSubtitlesSetting(undefined)).toBe(true);
+  it("defaults to off unless explicitly turned on", () => {
+    expect(resolveReplaceSubtitlesSetting(undefined)).toBe(false);
     expect(resolveReplaceSubtitlesSetting(true)).toBe(true);
     expect(resolveReplaceSubtitlesSetting(false)).toBe(false);
   });
