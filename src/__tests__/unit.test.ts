@@ -4,6 +4,8 @@ import {
 
   getUpcomingCueTextsFromList,
 
+  isDutchSubtitleTrackInfo,
+
   isDutchTextTrackInfo,
 
   normalizeCueText,
@@ -334,3 +336,22 @@ describe("whats-new helpers", () => {
 
 });
 
+
+
+describe("isDutchSubtitleTrackInfo", () => {
+  it("accepts NPO's Dutch metadata track", () => {
+    expect(
+      isDutchSubtitleTrackInfo({ kind: "metadata", label: "Nederlands", language: "nl" })
+    ).toBe(true);
+  });
+
+  it("accepts Dutch subtitles and captions", () => {
+    expect(isDutchSubtitleTrackInfo({ kind: "subtitles", language: "nl" })).toBe(true);
+    expect(isDutchSubtitleTrackInfo({ kind: "captions", label: "Dutch" })).toBe(true);
+  });
+
+  it("rejects non-Dutch metadata and other kinds", () => {
+    expect(isDutchSubtitleTrackInfo({ kind: "metadata", label: "", language: "" })).toBe(false);
+    expect(isDutchSubtitleTrackInfo({ kind: "chapters", language: "nl" })).toBe(false);
+  });
+});

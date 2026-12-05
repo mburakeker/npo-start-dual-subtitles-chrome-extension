@@ -75,11 +75,22 @@ export const isDutchTextTrackInfo = (track: {
 
 export const isDutchTextTrack = (track: TextTrack): boolean => isDutchTextTrackInfo(track);
 
+/**
+ * A Dutch subtitle track. NPO's player exposes its Dutch subtitles as a hidden
+ * "metadata" track (it renders the cues itself), so accept that kind too, but
+ * only when it is explicitly Dutch, to avoid unrelated timed-metadata tracks.
+ */
+export const isDutchSubtitleTrackInfo = (track: {
+  kind?: string;
+  language?: string;
+  label?: string;
+}): boolean =>
+  (track.kind === "subtitles" || track.kind === "captions" || track.kind === "metadata") &&
+  isDutchTextTrackInfo(track);
+
 export const findDutchTextTrack = (video: HTMLVideoElement): TextTrack | null => {
   const tracks = Array.from(video.textTracks);
-  const dutch = tracks.find(
-    (t) => (t.kind === "subtitles" || t.kind === "captions") && isDutchTextTrack(t)
-  );
+  const dutch = tracks.find(isDutchSubtitleTrackInfo);
   if (dutch) return dutch;
   return (
     tracks.find(
