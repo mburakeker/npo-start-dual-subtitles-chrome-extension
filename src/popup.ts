@@ -109,9 +109,29 @@ chrome.storage.local.get('selectedLanguage', (data) => {
 const wordClickToggle = document.getElementById('word-click-toggle') as HTMLInputElement;
 const autoPauseToggle = document.getElementById('auto-pause-toggle') as HTMLInputElement;
 
-chrome.storage.local.get(['wordClickEnabled', 'autoPauseEnabled'], (data) => {
+const replaceSubtitlesToggle = document.getElementById('replace-subtitles-toggle') as HTMLInputElement;
+const dualOnlyNote = document.getElementById('dual-only-note') as HTMLElement;
+
+// Word click and hover pause need visible Dutch words, so grey them out in replace mode.
+const refreshDualOnlyControls = (): void => {
+  const replacing = replaceSubtitlesToggle.checked;
+  for (const toggle of [wordClickToggle, autoPauseToggle]) {
+    toggle.disabled = replacing;
+    toggle.closest('.dual-only')?.classList.toggle('is-disabled', replacing);
+  }
+  dualOnlyNote.hidden = !replacing;
+};
+
+chrome.storage.local.get(['wordClickEnabled', 'autoPauseEnabled', 'replaceSubtitlesEnabled'], (data) => {
   wordClickToggle.checked = data.wordClickEnabled !== false;
   autoPauseToggle.checked = data.autoPauseEnabled !== false;
+  replaceSubtitlesToggle.checked = data.replaceSubtitlesEnabled !== false;
+  refreshDualOnlyControls();
+});
+
+replaceSubtitlesToggle.addEventListener('change', () => {
+  chrome.storage.local.set({ replaceSubtitlesEnabled: replaceSubtitlesToggle.checked });
+  refreshDualOnlyControls();
 });
 
 wordClickToggle.addEventListener('change', () => {

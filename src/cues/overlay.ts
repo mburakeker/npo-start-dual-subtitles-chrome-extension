@@ -1,7 +1,9 @@
-import { translatedSubtitleColor } from "../player/constants";
+import { replaceSubtitleStyleId, subtitleOverlaySelector, translatedSubtitleColor } from "../player/constants";
 import { logWarn } from "../shared/log";
-import { currentSelectedLanguage } from "../settings/state";
+import { currentSelectedLanguage, isReplaceSubtitlesEnabled } from "../settings/state";
 import { getSubtitleOverlayElement } from "./text";
+
+const replaceClass = "npo-dual-replace";
 
 export const addTranslatedSubtitle = (subtitle: string): void => {
   const subtitleParentElement = getSubtitleOverlayElement();
@@ -10,11 +12,44 @@ export const addTranslatedSubtitle = (subtitle: string): void => {
     return;
   }
 
-  subtitleParentElement.querySelectorAll(".translated").forEach((el) => el.remove());
-  const newSpan = createTranslatedSpan(subtitle);
-  insertTranslatedSpan(subtitleParentElement, newSpan);
+  removeTranslatedSubtitles();
+  if (isReplaceSubtitlesEnabled) injectReplaceStyles();
+  const newSpan = isReplaceSubtitlesEnabled
+    ? createReplacementSpan(subtitle)
+    : createTranslatedSpan(subtitle);
+  subtitleParentElement.insertBefore(newSpan, subtitleParentElement.firstChild);
 };
 
+export const removeTranslatedSubtitles = (): void => {
+  getSubtitleOverlayElement()
+    ?.querySelectorAll(".translated")
+    .forEach((el) => el.remove());
+};
+
+/**
+ * While a replacement translation is present, hide NPO's own (Dutch) lines.
+ * Without a translation (not ready yet) the Dutch stays visible.
+ */
+const injectReplaceStyles = (): void => {
+  if (document.getElementById(replaceSubtitleStyleId)) return;
+  const style = document.createElement("style");
+  style.id = replaceSubtitleStyleId;
+  style.textContent = `${subtitleOverlaySelector}:has(> .translated.${replaceClass}) > :not(.translated) { display: none !important; }`;
+  (document.head || document.documentElement).appendChild(style);
+};
+
+/** Translation styled as a native NPO subtitle line, in the Dutch line's place. */
+const createReplacementSpan = (subtitle: string): HTMLElement => {
+  const newSpan = document.createElement("span");
+  newSpan.innerText = subtitle;
+  newSpan.classList.add("translated", replaceClass, "npoplayer-subtitle-line");
+  newSpan.style.whiteSpace = "normal";
+  newSpan.style.textAlign = "center";
+  newSpan.setAttribute("lang", `${currentSelectedLanguage}-x-mtfrom-nl`);
+  return newSpan;
+};
+
+/** Dual mode: translation in a box above the Dutch line. */
 const createTranslatedSpan = (subtitle: string): HTMLElement => {
   const newSpan = document.createElement("span");
   newSpan.innerText = subtitle;
@@ -31,8 +66,4 @@ const createTranslatedSpan = (subtitle: string): HTMLElement => {
   newSpan.style.backgroundColor = "black";
   newSpan.setAttribute("lang", `${currentSelectedLanguage}-x-mtfrom-nl`);
   return newSpan;
-};
-
-const insertTranslatedSpan = (parent: HTMLElement, newSpan: HTMLElement): void => {
-  parent.insertBefore(newSpan, parent.firstChild);
 };

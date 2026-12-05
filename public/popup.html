@@ -14,6 +14,13 @@
     <!-- Add Dropdown for language selection -->
     <label for="language-selector">Select Target Language:</label>
     <select id="language-selector"></select>
+    <div class="word-click-section">
+      <label class="word-click-label">
+        <input type="checkbox" id="replace-subtitles-toggle">
+        Replace Dutch subtitles
+      </label>
+      <p class="word-click-desc">Show only the translation, in place of the Dutch subtitle. Turn off to show both.</p>
+    </div>
     <div class="player-info">
       <p>Use the
       <span class="icon-inline">
@@ -26,20 +33,21 @@
       </span>
       button in the video player controls to toggle it on or off. Subtitles are translated using <a class="gt-link" href="https://translate.google.com" target="_blank" rel="noopener noreferrer">Google Translate</a>.</p>
     </div>
-    <div class="word-click-section">
+    <div class="word-click-section dual-only">
       <label class="word-click-label">
         <input type="checkbox" id="word-click-toggle">
         Click word to translate
       </label>
       <p class="word-click-desc">Click a Dutch subtitle word to pause the video and show its translation.</p>
     </div>
-    <div class="word-click-section">
+    <div class="word-click-section dual-only">
       <label class="word-click-label">
         <input type="checkbox" id="auto-pause-toggle">
         Auto pause on subtitle hover
       </label>
       <p class="word-click-desc">Pauses on subtitle hover and resumes when you move away.</p>
     </div>
+    <p id="dual-only-note" class="word-click-desc dual-only-note" hidden>Only works when Dutch subtitles are shown.</p>
     <hr>
     <div class="contact">
       <p>If you come across any issues or have questions, report them on GitHub or email the developer:</p>
@@ -284,6 +292,16 @@
         font-size: 12px;
         color: var(--text-muted);
         margin: 4px 0 0 23px;
+      }
+      .dual-only.is-disabled {
+        opacity: 0.45;
+      }
+      .dual-only.is-disabled .word-click-label,
+      .dual-only.is-disabled input[type="checkbox"] {
+        cursor: not-allowed;
+      }
+      .dual-only-note {
+        font-style: italic;
       }
       .gt-link {
         color: var(--accent);

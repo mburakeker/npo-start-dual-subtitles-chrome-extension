@@ -7,6 +7,7 @@ export const toggleButtonId = "npo-dual-sub-toggle";
 export const noSubtitlesNoticeId = "npo-dual-sub-notice";
 export const translatedSubtitleColor = "#1eb7d3";
 export const subtitlePointerStyleId = "npo-subtitle-pointer-styles";
+export const replaceSubtitleStyleId = "npo-dual-replace-styles";
 
 /** How many future TextTrack cues to translate ahead of the playhead. */
 export const PREFETCH_AHEAD = 5;

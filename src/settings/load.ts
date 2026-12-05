@@ -1,5 +1,6 @@
 import {
   storageKeyAutoPauseEnabled,
+  storageKeyReplaceSubtitlesEnabled,
   storageKeySelectedLanguage,
   storageKeyWordClickEnabled,
 } from "./keys";
@@ -8,13 +9,24 @@ import { safeStorageGet, safeStorageSet } from "../shared/storage";
 import {
   currentSelectedLanguage,
   isAutoPauseEnabled,
+  isReplaceSubtitlesEnabled,
   isWordClickEnabled,
+  resolveReplaceSubtitlesSetting,
   setAutoPauseEnabled,
+  setReplaceSubtitlesEnabled,
+  shouldRunWordClick,
   setCurrentSelectedLanguage,
   setWordClickEnabled,
 } from "./state";
 import { cueTextTrack } from "../cues/monitor-state";
-import { isTranslationActive, lastText, setLastTranslatedText } from "../translation/state";
+import {
+  isTranslationActive,
+  lastText,
+  lastTranslatedText,
+  setLastTranslatedText,
+} from "../translation/state";
+import { addTranslatedSubtitle } from "../cues/overlay";
+import { getSubtitleOverlayElement } from "../cues/text";
 import { isPausedByWordHover, setPausedByWordHover } from "../words/state";
 import {
   clearCueTranslationCache,
@@ -24,9 +36,22 @@ import {
 import { startWordClick, stopWordClick } from "../words/click";
 import { playVideoOnce } from "../player/controls";
 
+const applyWordClickState = (): void => {
+  if (shouldRunWordClick(isWordClickEnabled, isReplaceSubtitlesEnabled)) {
+    startWordClick();
+  } else {
+    stopWordClick();
+  }
+};
+
 export const loadInitialSettings = (): void => {
   safeStorageGet(
-    [storageKeyWordClickEnabled, storageKeyAutoPauseEnabled, storageKeySelectedLanguage],
+    [
+      storageKeyWordClickEnabled,
+      storageKeyAutoPauseEnabled,
+      storageKeySelectedLanguage,
+      storageKeyReplaceSubtitlesEnabled,
+    ],
     (data) => {
       if (data[storageKeySelectedLanguage]) {
         setCurrentSelectedLanguage(data[storageKeySelectedLanguage] as string);
@@ -36,8 +61,16 @@ export const loadInitialSettings = (): void => {
       }
       setAutoPauseEnabled(data[storageKeyAutoPauseEnabled] !== false);
       setWordClickEnabled(data[storageKeyWordClickEnabled] !== false);
-      log("settings", { currentSelectedLanguage, isAutoPauseEnabled, isWordClickEnabled });
-      if (isWordClickEnabled) {
+      setReplaceSubtitlesEnabled(
+        resolveReplaceSubtitlesSetting(data[storageKeyReplaceSubtitlesEnabled])
+      );
+      log("settings", {
+        currentSelectedLanguage,
+        isAutoPauseEnabled,
+        isWordClickEnabled,
+        isReplaceSubtitlesEnabled,
+      });
+      if (shouldRunWordClick(isWordClickEnabled, isReplaceSubtitlesEnabled)) {
         startWordClick();
       }
     }
@@ -66,10 +99,17 @@ export const registerSettingsStorageListener = (): void => {
     }
     if (storageKeyWordClickEnabled in changes) {
       setWordClickEnabled(changes[storageKeyWordClickEnabled].newValue === true);
-      if (changes[storageKeyWordClickEnabled].newValue === true) {
-        startWordClick();
-      } else {
-        stopWordClick();
+      applyWordClickState();
+    }
+    if (storageKeyReplaceSubtitlesEnabled in changes) {
+      setReplaceSubtitlesEnabled(
+        resolveReplaceSubtitlesSetting(changes[storageKeyReplaceSubtitlesEnabled].newValue)
+      );
+      applyWordClickState();
+      // Re-render the current line in the new mode.
+      const shown = getSubtitleOverlayElement()?.querySelector(".translated");
+      if (isTranslationActive && shown && lastTranslatedText !== undefined) {
+        addTranslatedSubtitle(lastTranslatedText);
       }
     }
   });

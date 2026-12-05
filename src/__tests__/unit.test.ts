@@ -21,6 +21,7 @@ import { formatWiktionaryNlDefinitions } from "../translation/wiktionary";
 import { parseGoogleTranslateResponse } from "../translation/google";
 
 import { getReleaseNote, shouldShowWhatsNewBadge } from "../whats-new/notes";
+import { resolveReplaceSubtitlesSetting, shouldRunWordClick } from "../settings/state";
 
 
 
@@ -337,6 +338,20 @@ describe("whats-new helpers", () => {
 });
 
 
+
+describe("replace subtitles setting", () => {
+  it("defaults to on unless explicitly turned off", () => {
+    expect(resolveReplaceSubtitlesSetting(undefined)).toBe(true);
+    expect(resolveReplaceSubtitlesSetting(true)).toBe(true);
+    expect(resolveReplaceSubtitlesSetting(false)).toBe(false);
+  });
+
+  it("only runs word click in dual mode", () => {
+    expect(shouldRunWordClick(true, false)).toBe(true);
+    expect(shouldRunWordClick(true, true)).toBe(false);
+    expect(shouldRunWordClick(false, false)).toBe(false);
+  });
+});
 
 describe("isDutchSubtitleTrackInfo", () => {
   it("accepts NPO's Dutch metadata track", () => {

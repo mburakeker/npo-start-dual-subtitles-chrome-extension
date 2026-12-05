@@ -13,3 +13,17 @@ export const setAutoPauseEnabled = (value: boolean): void => {
 export const setWordClickEnabled = (value: boolean): void => {
   isWordClickEnabled = value;
 };
+
+/** Show only the translation, in place of the Dutch subtitle line. */
+export let isReplaceSubtitlesEnabled = true;
+
+export const setReplaceSubtitlesEnabled = (value: boolean): void => {
+  isReplaceSubtitlesEnabled = value;
+};
+
+/** Stored value -> setting; replace mode is on unless explicitly turned off. */
+export const resolveReplaceSubtitlesSetting = (stored: unknown): boolean => stored !== false;
+
+/** Word click / hover pause only work on visible Dutch words, so not in replace mode. */
+export const shouldRunWordClick = (wordClickEnabled: boolean, replaceEnabled: boolean): boolean =>
+  wordClickEnabled && !replaceEnabled;
