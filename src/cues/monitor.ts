@@ -20,7 +20,7 @@ import {
   requestCueTranslation,
   onVideoTimeUpdateForPrefetch,
 } from "../translation/pipeline";
-import { addTranslatedSubtitle } from "./overlay";
+import { addTranslatedSubtitle, removeTranslatedSubtitles } from "./overlay";
 import {
   cueTextTrack,
   cueTextTrackVideo,
@@ -55,6 +55,7 @@ export const stopMonitoring = (): void => {
   clearCueTranslationCache();
   safeStorageSet({ [storageKeyTranslationEnabled]: false });
   detachTextTrackCueSource();
+  removeTranslatedSubtitles();
   translationWaitObserver?.disconnect();
   setTranslationWaitObserver(null);
   setTranslationTargetNode(null);

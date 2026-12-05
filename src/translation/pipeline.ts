@@ -5,7 +5,7 @@ import {
   normalizeCueText,
   getSubtitleOverlayElement,
 } from "../cues/text";
-import { addTranslatedSubtitle } from "../cues/overlay";
+import { addTranslatedSubtitle, removeTranslatedSubtitles } from "../cues/overlay";
 import { log } from "../shared/log";
 import { sendRuntimeMessage } from "../shared/messaging";
 import {
@@ -87,7 +87,7 @@ export const requestCueTranslation = (rawText: string, source: "texttrack" | "do
     return;
   }
 
-  subtitleParentElement?.querySelectorAll(".translated").forEach((el) => el.remove());
+  removeTranslatedSubtitles();
   log("translating cue", { source, preview: textToTranslate.slice(0, 80) });
   const requestId = bumpCueTranslationRequestId();
   setLastText(textToTranslate);

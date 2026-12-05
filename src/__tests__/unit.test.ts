@@ -4,6 +4,8 @@ import {
 
   getUpcomingCueTextsFromList,
 
+  isDutchSubtitleTrackInfo,
+
   isDutchTextTrackInfo,
 
   normalizeCueText,
@@ -19,6 +21,7 @@ import { formatWiktionaryNlDefinitions } from "../translation/wiktionary";
 import { parseGoogleTranslateResponse } from "../translation/google";
 
 import { getReleaseNote, shouldShowWhatsNewBadge } from "../whats-new/notes";
+import { resolveReplaceSubtitlesSetting, shouldRunWordClick } from "../settings/state";
 
 
 
@@ -334,3 +337,36 @@ describe("whats-new helpers", () => {
 
 });
 
+
+
+describe("replace subtitles setting", () => {
+  it("defaults to off unless explicitly turned on", () => {
+    expect(resolveReplaceSubtitlesSetting(undefined)).toBe(false);
+    expect(resolveReplaceSubtitlesSetting(true)).toBe(true);
+    expect(resolveReplaceSubtitlesSetting(false)).toBe(false);
+  });
+
+  it("only runs word click in dual mode", () => {
+    expect(shouldRunWordClick(true, false)).toBe(true);
+    expect(shouldRunWordClick(true, true)).toBe(false);
+    expect(shouldRunWordClick(false, false)).toBe(false);
+  });
+});
+
+describe("isDutchSubtitleTrackInfo", () => {
+  it("accepts NPO's Dutch metadata track", () => {
+    expect(
+      isDutchSubtitleTrackInfo({ kind: "metadata", label: "Nederlands", language: "nl" })
+    ).toBe(true);
+  });
+
+  it("accepts Dutch subtitles and captions", () => {
+    expect(isDutchSubtitleTrackInfo({ kind: "subtitles", language: "nl" })).toBe(true);
+    expect(isDutchSubtitleTrackInfo({ kind: "captions", label: "Dutch" })).toBe(true);
+  });
+
+  it("rejects non-Dutch metadata and other kinds", () => {
+    expect(isDutchSubtitleTrackInfo({ kind: "metadata", label: "", language: "" })).toBe(false);
+    expect(isDutchSubtitleTrackInfo({ kind: "chapters", language: "nl" })).toBe(false);
+  });
+});
